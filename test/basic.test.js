@@ -965,3 +965,22 @@ test('logs a redacted object with keys named after Object.prototype members', as
   assert.equal(result.valueOf, 'b')
   assert.equal(result.secret, '[Redacted]')
 })
+
+test('child accepts bindings without a prototype', async () => {
+  const stream = sink()
+  const bindings = Object.assign(Object.create(null), { foo: 'bar' })
+  const child = pino(stream).child(bindings)
+  child.info('hello')
+  const result = await once(stream, 'data')
+  assert.equal(result.foo, 'bar')
+  assert.equal(result.msg, 'hello')
+})
+
+test('setBindings accepts bindings without a prototype', async () => {
+  const stream = sink()
+  const logger = pino(stream)
+  logger.setBindings(Object.assign(Object.create(null), { foo: 'bar' }))
+  logger.info('hello')
+  const result = await once(stream, 'data')
+  assert.equal(result.foo, 'bar')
+})
